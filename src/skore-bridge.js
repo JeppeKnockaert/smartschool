@@ -6,8 +6,12 @@ function getGbc() {
 
 function deferredToPromise(deferred) {
   return new Promise((resolve, reject) => {
-    deferred.addCallback(result => resolve(result))
-    if (deferred.addErrback) deferred.addErrback(error => reject(error))
+    let settled = false
+    deferred.addCallback(result => { settled = true; resolve(result) })
+    if (deferred.addErrback) deferred.addErrback(error => { settled = true; reject(error) })
+    window.setTimeout(() => {
+      if (!settled) reject(new Error('Geen antwoord van Smartschool (time-out)'))
+    }, 20000)
   })
 }
 
@@ -95,8 +99,12 @@ async function getReportComments(reportID) {
 function saveComment(reportID, pupilID, text) {
   const gbc = getGbc()
   const context = readContext()
+  const controller = window.skore.rpc && window.skore.rpc.controller
+  const savedTimelimit = controller ? controller.timelimit : undefined
+  if (controller) controller.timelimit = { key: 'report', id: reportID }
   const send = gbc.rpc.saveComment || gbc.rpc.generateMethod('saveComment')
-  return deferredToPromise(
+  const saved = deferredToPromise(
     send.call(gbc.rpc, reportID, context.classID, pupilID, context.courseID, text, gbc.pathIds),
   )
+  return saved.finally(() => { if (controller) controller.timelimit = savedTimelimit })
 }
