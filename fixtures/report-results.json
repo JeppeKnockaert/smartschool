@@ -1,0 +1,8 @@
+{
+  "stream": [
+    { "c": "9287_1", "r": "clavg_10843", "v": "<div class=\"gbc\">-</div>" },
+    { "c": "9287_info", "r": "gravg_", "v": "<div class=\"gbinfo readonly\"></div>" },
+    { "c": "9287_info", "r": "pupil_30001_10843", "v": "<div class=\"gbinfo readonly extern-editor\">Lucas, prima werk dit jaar.</div>" },
+    { "c": "9287_info", "r": "pupil_30002_10843", "v": "<div class=\"gbinfo readonly extern-editor\"></div>" }
+  ]
+}
