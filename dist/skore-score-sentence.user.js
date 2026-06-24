@@ -290,7 +290,10 @@ async function runScoreSentences() {
   const pupilList = readPupils()
   const scoreModel = buildScoreModel(cells, columns, pupilList)
   if (scoreModel.length === 0) {
-    window.alert('Geen scores gevonden. Open de Evaluaties-weergave van de periode (met de oranje totaalkolommen) en klik dan opnieuw.')
+    const message = cells.length > 0
+      ? 'Geen scores gevonden voor deze kolommen. De weergave en de gegevens lopen mogelijk niet gelijk — ververs de pagina (F5) en probeer opnieuw.'
+      : 'Geen scores gevonden. Open de Evaluaties-weergave van de periode (met de oranje totaalkolommen) en klik dan opnieuw.'
+    window.alert(message)
     return
   }
 
