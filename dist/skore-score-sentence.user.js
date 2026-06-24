@@ -56,7 +56,7 @@ function includedColumns(evaluations) {
   for (const evaluation of evaluations) {
     if (evaluation.cumulate !== '1') continue
     columns.push({
-      evaluationID: String(evaluation.evaluationID),
+      refID: String(evaluation.refID),
       colID: evaluation.colID,
       label: evaluation.short,
       max: evaluation.max,
@@ -69,7 +69,7 @@ function buildScoreModel(cells, columns, pupils) {
   const scoresByPupil = new Map()
   for (const cell of cells) {
     if (!scoresByPupil.has(String(cell.pupilID))) scoresByPupil.set(String(cell.pupilID), new Map())
-    scoresByPupil.get(String(cell.pupilID)).set(String(cell.evaluationID), cell.raw)
+    scoresByPupil.get(String(cell.pupilID)).set(String(cell.refID), cell.raw)
   }
 
   const model = []
@@ -78,8 +78,8 @@ function buildScoreModel(cells, columns, pupils) {
     if (!pupilScores) continue
     const segments = []
     for (const column of columns) {
-      if (!pupilScores.has(column.evaluationID)) continue
-      segments.push({ label: column.label, score: pupilScores.get(column.evaluationID), max: column.max })
+      if (!pupilScores.has(column.refID)) continue
+      segments.push({ label: column.label, score: pupilScores.get(column.refID), max: column.max })
     }
     if (segments.length === 0) continue
     model.push({ pupilID: pupil.pupilID, name: pupil.name, segments })
@@ -153,7 +153,7 @@ function extractScoreCells() {
     if (!valueNode) continue
     const raw = valueNode.getAttribute('raw')
     if (raw === null || raw.trim() === '') continue
-    cells.push({ evaluationID: node.getAttribute('col'), pupilID: pupilMatch[1], raw })
+    cells.push({ refID: node.getAttribute('col'), pupilID: pupilMatch[1], raw })
   }
   return cells
 }
@@ -278,7 +278,7 @@ async function runScoreSentences() {
   const pupilList = readPupils()
   const scoreModel = buildScoreModel(cells, columns, pupilList)
   if (scoreModel.length === 0) {
-    window.alert('Geen scores gevonden om te verwerken.')
+    window.alert('Geen scores gevonden. Open de Evaluaties-weergave van de periode (met de oranje totaalkolommen) en klik dan opnieuw.')
     return
   }
 

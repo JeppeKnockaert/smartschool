@@ -52,7 +52,7 @@ function extractScoreCells() {
     if (!valueNode) continue
     const raw = valueNode.getAttribute('raw')
     if (raw === null || raw.trim() === '') continue
-    cells.push({ evaluationID: node.getAttribute('col'), pupilID: pupilMatch[1], raw })
+    cells.push({ refID: node.getAttribute('col'), pupilID: pupilMatch[1], raw })
   }
   return cells
 }

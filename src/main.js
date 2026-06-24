@@ -9,7 +9,7 @@ async function runScoreSentences() {
   const pupilList = readPupils()
   const scoreModel = buildScoreModel(cells, columns, pupilList)
   if (scoreModel.length === 0) {
-    window.alert('Geen scores gevonden om te verwerken.')
+    window.alert('Geen scores gevonden. Open de Evaluaties-weergave van de periode (met de oranje totaalkolommen) en klik dan opnieuw.')
     return
   }
 

@@ -3,22 +3,22 @@ const assert = require('node:assert/strict')
 const evaluations = require('../fixtures/evaluations.json')
 const { includedColumns, buildScoreModel } = require('../src/score-model.js')
 
-test('includedColumns keeps only cumulate columns with short labels', () => {
+test('includedColumns keeps cumulate columns keyed by refID with short labels', () => {
   const columns = includedColumns(evaluations)
   assert.deepEqual(columns, [
-    { evaluationID: '1259853', colID: 'E', label: 'CONN', max: 20 },
-    { evaluationID: '1259851', colID: 'F', label: 'LITT', max: 20 },
-    { evaluationID: '1254299', colID: 'G', label: 'CO+CE', max: 20 },
-    { evaluationID: '1254295', colID: 'H', label: 'EO+EE', max: 20 },
+    { refID: '1286371', colID: 'E', label: 'GRAMM', max: 20 },
+    { refID: '1286365', colID: 'F', label: 'VOC', max: 20 },
+    { refID: '1286341', colID: 'G', label: 'CE', max: 20 },
+    { refID: '1286353', colID: 'H', label: 'EO', max: 40 },
   ])
 })
 
-test('buildScoreModel maps cells to ordered segments per pupil', () => {
+test('buildScoreModel matches cells to columns by refID, not evaluationID', () => {
   const columns = includedColumns(evaluations)
   const cells = [
-    { evaluationID: '1259853', pupilID: '30001', raw: '12.2' },
-    { evaluationID: '1254299', pupilID: '30001', raw: '17.5' },
-    { evaluationID: '1254299', pupilID: '30002', raw: '8.8' },
+    { refID: '1286371', pupilID: '30001', raw: '7.5' },
+    { refID: '1286341', pupilID: '30001', raw: '19' },
+    { refID: '1286365', pupilID: '30002', raw: '8.1' },
   ]
   const pupils = [
     { pupilID: '30001', name: 'Janssens, Lucas' },
@@ -27,18 +27,12 @@ test('buildScoreModel maps cells to ordered segments per pupil', () => {
   ]
   const model = buildScoreModel(cells, columns, pupils)
   assert.deepEqual(model, [
-    {
-      pupilID: '30001',
-      name: 'Janssens, Lucas',
-      segments: [
-        { label: 'CONN', score: '12.2', max: 20 },
-        { label: 'CO+CE', score: '17.5', max: 20 },
-      ],
-    },
-    {
-      pupilID: '30002',
-      name: 'Peeters, Noah',
-      segments: [{ label: 'CO+CE', score: '8.8', max: 20 }],
-    },
+    { pupilID: '30001', name: 'Janssens, Lucas', segments: [
+      { label: 'GRAMM', score: '7.5', max: 20 },
+      { label: 'CE', score: '19', max: 20 },
+    ]},
+    { pupilID: '30002', name: 'Peeters, Noah', segments: [
+      { label: 'VOC', score: '8.1', max: 20 },
+    ]},
   ])
 })

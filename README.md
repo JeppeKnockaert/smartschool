@@ -10,9 +10,10 @@ Vakcommentaar in the Smartschool Skore gradebook.
 
 ## Use
 1. Open the gradebook for a class, with the period whose scores you want.
-2. Navigate to the report you want to write into (the script targets the report currently open in the gradebook).
-3. Click **Scores → Vakcommentaar** (bottom-right).
-4. Review each pupil and choose Toepassen / Overslaan / Stoppen.
+2. Switch to the **Evaluaties** view of that period (the one showing the orange total columns) — not the Rapporten view.
+3. Navigate to the report you want to write into (the script targets the report currently open in the gradebook).
+4. Click **Scores → Vakcommentaar** (bottom-right).
+5. Review each pupil and choose Toepassen / Overslaan / Stoppen.
 
 ## Develop
 - `npm test` runs the unit tests (pure logic).
