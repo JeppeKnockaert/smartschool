@@ -164,7 +164,7 @@ function extractScoreCells() {
 
 function readPupils() {
   const seen = new Map()
-  const nodes = getFrameDocument().querySelectorAll('.cell[row^="pupil_"]')
+  const nodes = getFrameDocument().querySelectorAll('.cell[col="0"][row^="pupil_"]')
   for (const node of nodes) {
     const pupilMatch = node.getAttribute('row').match(/^pupil_(\d+)_/)
     if (!pupilMatch) continue
