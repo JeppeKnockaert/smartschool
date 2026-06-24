@@ -200,12 +200,13 @@ async function getReportComments(reportID) {
 function saveComment(reportID, pupilID, text) {
   const gbc = getGbc()
   const context = readContext()
+  const commentRpc = new window.skore.rpc.RpcService('/modules/Skore/backend/gradebook/commenteditorRpc.php')
   const controller = window.skore.rpc && window.skore.rpc.controller
   const savedTimelimit = controller ? controller.timelimit : undefined
   if (controller) controller.timelimit = { key: 'report', id: reportID }
-  const send = gbc.rpc.saveComment || gbc.rpc.generateMethod('saveComment')
+  const send = commentRpc.saveComment || commentRpc.generateMethod('saveComment')
   const saved = deferredToPromise(
-    send.call(gbc.rpc, reportID, context.classID, pupilID, context.courseID, text, gbc.pathIds),
+    send.call(commentRpc, reportID, context.classID, pupilID, context.courseID, text, gbc.pathIds),
   )
   return saved.finally(() => { if (controller) controller.timelimit = savedTimelimit })
 }
