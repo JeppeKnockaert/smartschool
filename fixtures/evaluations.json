@@ -1,0 +1,8 @@
+[
+  { "colID": "A", "short": "CE",    "max": 8,  "cumulate": "",  "evaluationID": "1265323" },
+  { "colID": "C", "short": "LITT",  "max": 16, "cumulate": "",  "evaluationID": "1259999" },
+  { "colID": "E", "short": "CONN",  "max": 20, "cumulate": "1", "evaluationID": "1259853" },
+  { "colID": "F", "short": "LITT",  "max": 20, "cumulate": "1", "evaluationID": "1259851" },
+  { "colID": "G", "short": "CO+CE", "max": 20, "cumulate": "1", "evaluationID": "1254299" },
+  { "colID": "H", "short": "EO+EE", "max": 20, "cumulate": "1", "evaluationID": "1254295" }
+]
