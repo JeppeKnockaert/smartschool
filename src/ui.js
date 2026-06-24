@@ -22,6 +22,8 @@ function runReviewStepper(options) {
     overlay.appendChild(card)
     document.body.appendChild(overlay)
 
+    const ACTION_LABELS = { appended: 'toegevoegd', replaced: 'bijgewerkt', unchanged: 'staat al ingevuld' }
+
     let index = 0
     const close = () => { overlay.remove(); resolve() }
 
@@ -38,7 +40,7 @@ function runReviewStepper(options) {
       const escape = value => String(value).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
       card.innerHTML =
         `<h3>${escape(pupil.name)} <span style="color:#888">(${index + 1}/${pupils.length})</span></h3>` +
-        `<p style="color:#888;margin:.2em 0">Rapport: ${escape(options.reportName || '')} · Actie: ${escape(pupil.action)}</p>` +
+        `<p style="color:#888;margin:.2em 0">Rapport: ${escape(options.reportName || '')} · ${escape(ACTION_LABELS[pupil.action] || pupil.action)}</p>` +
         `<textarea id="ssc-text" style="width:100%;box-sizing:border-box;min-height:96px;margin:.4em 0;padding:8px;border:1px solid #ccc;border-radius:4px;font:inherit;resize:vertical">${escape(pupil.result)}</textarea>` +
         '<div style="margin-top:12px;display:flex;gap:8px">' +
         '<button id="ssc-approve" style="padding:6px 12px;background:#2f9e44;color:#fff;border:none;border-radius:4px">Toepassen</button>' +

@@ -27,7 +27,6 @@ async function runScoreSentences() {
     if (sentence === null) continue
     const existingText = existingComments.get(entry.pupilID)
     const merged = mergeComment(existingText, sentence, context.prefix)
-    if (merged.action === 'unchanged') continue
     pupils.push({
       pupilID: entry.pupilID,
       name: entry.name,
@@ -38,7 +37,7 @@ async function runScoreSentences() {
   }
 
   if (pupils.length === 0) {
-    window.alert('Niets te doen: alle commentaren zijn al bijgewerkt.')
+    window.alert('Geen leerlingen met scores gevonden voor deze periode.')
     return
   }
 
