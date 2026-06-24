@@ -13,7 +13,7 @@ async function runScoreSentences() {
     return
   }
 
-  const reportID = context.reports.length ? context.reports[context.reports.length - 1].id : null
+  const reportID = context.reportID
   if (!reportID) {
     window.alert('Geen rapport gevonden om commentaar in te schrijven.')
     return
@@ -44,6 +44,7 @@ async function runScoreSentences() {
 
   await runReviewStepper({
     pupils,
+    reportName: context.reportName,
     onApprove: pupil => saveComment(reportID, pupil.pupilID, pupil.result),
   })
 }

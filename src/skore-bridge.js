@@ -11,6 +11,14 @@ function deferredToPromise(deferred) {
   })
 }
 
+function currentReport(gbc) {
+  const reportAtTab = gbc.reports[gbc.currentReportTab]
+  if (reportAtTab) return reportAtTab
+  const openReport = gbc.reports.find(report => report.open === 1 || report.open === '1')
+  if (openReport) return openReport
+  return gbc.reports[gbc.reports.length - 1]
+}
+
 function readContext() {
   const gbc = getGbc()
   const period = gbc.periods[gbc.currentPeriodTab]
@@ -21,6 +29,8 @@ function readContext() {
     userID: gbc.userID,
     pathIds: gbc.pathIds,
     reports: gbc.reports.map(report => ({ id: String(report.id), name: report.name })),
+    reportID: String(currentReport(gbc).id),
+    reportName: currentReport(gbc).name,
   }
 }
 

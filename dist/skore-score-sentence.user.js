@@ -112,6 +112,14 @@ function deferredToPromise(deferred) {
   })
 }
 
+function currentReport(gbc) {
+  const reportAtTab = gbc.reports[gbc.currentReportTab]
+  if (reportAtTab) return reportAtTab
+  const openReport = gbc.reports.find(report => report.open === 1 || report.open === '1')
+  if (openReport) return openReport
+  return gbc.reports[gbc.reports.length - 1]
+}
+
 function readContext() {
   const gbc = getGbc()
   const period = gbc.periods[gbc.currentPeriodTab]
@@ -122,6 +130,8 @@ function readContext() {
     userID: gbc.userID,
     pathIds: gbc.pathIds,
     reports: gbc.reports.map(report => ({ id: String(report.id), name: report.name })),
+    reportID: String(currentReport(gbc).id),
+    reportName: currentReport(gbc).name,
   }
 }
 
@@ -232,7 +242,7 @@ function runReviewStepper(options) {
       const escape = value => String(value).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
       card.innerHTML =
         `<h3>${escape(pupil.name)} <span style="color:#888">(${index + 1}/${pupils.length})</span></h3>` +
-        `<p style="color:#888;margin:.2em 0">Actie: ${escape(pupil.action)}</p>` +
+        `<p style="color:#888;margin:.2em 0">Rapport: ${escape(options.reportName || '')} · Actie: ${escape(pupil.action)}</p>` +
         `<div style="background:#f4f4f4;padding:8px;border-radius:4px;margin:.4em 0">${escape(pupil.result)}</div>` +
         '<div style="margin-top:12px;display:flex;gap:8px">' +
         '<button id="ssc-approve" style="padding:6px 12px;background:#2f9e44;color:#fff;border:none;border-radius:4px">Toepassen</button>' +
@@ -272,7 +282,7 @@ async function runScoreSentences() {
     return
   }
 
-  const reportID = context.reports.length ? context.reports[context.reports.length - 1].id : null
+  const reportID = context.reportID
   if (!reportID) {
     window.alert('Geen rapport gevonden om commentaar in te schrijven.')
     return
@@ -303,6 +313,7 @@ async function runScoreSentences() {
 
   await runReviewStepper({
     pupils,
+    reportName: context.reportName,
     onApprove: pupil => saveComment(reportID, pupil.pupilID, pupil.result),
   })
 }
