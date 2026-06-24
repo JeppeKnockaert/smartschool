@@ -4,10 +4,11 @@ function escapeRegExp(text) {
 
 function mergeComment(existing, sentence, prefix) {
   const current = existing || ''
-  const segmentPattern = new RegExp(escapeRegExp(prefix) + ':[^.]*\\.')
+  const segmentPattern = new RegExp('(^|\\s)' + escapeRegExp(prefix) + ':[^.]*\\.')
+  const match = current.match(segmentPattern)
 
-  if (segmentPattern.test(current)) {
-    const replaced = current.replace(segmentPattern, sentence)
+  if (match) {
+    const replaced = current.replace(segmentPattern, match[1] + sentence)
     if (replaced === current) return { text: current, action: 'unchanged' }
     return { text: replaced, action: 'replaced' }
   }

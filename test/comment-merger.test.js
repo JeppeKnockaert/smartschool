@@ -29,3 +29,12 @@ test('reports unchanged when the same sentence already ends the comment', () => 
   const result = mergeComment(existing, 'EX2: CONN 15/20.', 'EX2')
   assert.deepEqual(result, { text: existing, action: 'unchanged' })
 })
+
+test('does not match the prefix as a suffix of another word', () => {
+  const existing = 'Zie document BEX2: nota.'
+  const result = mergeComment(existing, 'EX2: CONN 15/20.', 'EX2')
+  assert.deepEqual(result, {
+    text: 'Zie document BEX2: nota. EX2: CONN 15/20.',
+    action: 'appended',
+  })
+})

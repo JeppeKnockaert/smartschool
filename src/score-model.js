@@ -15,13 +15,13 @@ function includedColumns(evaluations) {
 function buildScoreModel(cells, columns, pupils) {
   const scoresByPupil = new Map()
   for (const cell of cells) {
-    if (!scoresByPupil.has(cell.pupilID)) scoresByPupil.set(cell.pupilID, new Map())
-    scoresByPupil.get(cell.pupilID).set(String(cell.evaluationID), cell.raw)
+    if (!scoresByPupil.has(String(cell.pupilID))) scoresByPupil.set(String(cell.pupilID), new Map())
+    scoresByPupil.get(String(cell.pupilID)).set(String(cell.evaluationID), cell.raw)
   }
 
   const model = []
   for (const pupil of pupils) {
-    const pupilScores = scoresByPupil.get(pupil.pupilID)
+    const pupilScores = scoresByPupil.get(String(pupil.pupilID))
     if (!pupilScores) continue
     const segments = []
     for (const column of columns) {
