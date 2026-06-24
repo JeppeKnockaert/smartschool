@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         Skore score sentence
-// @namespace    https://github.com/jeppeknockaert/smartschool
+// @namespace    https://github.com/JeppeKnockaert/smartschool
 // @version      0.1.0
 // @description  Append per-skill score sentences to Skore Vakcommentaar
 // @match        https://*.smartschool.be/modules/Skore/gradebook.php*
 // @run-at       document-idle
 // @grant        none
+// @updateURL    https://raw.githubusercontent.com/JeppeKnockaert/smartschool/main/dist/skore-score-sentence.user.js
+// @downloadURL  https://raw.githubusercontent.com/JeppeKnockaert/smartschool/main/dist/skore-score-sentence.user.js
 // ==/UserScript==
 
 (function () {
