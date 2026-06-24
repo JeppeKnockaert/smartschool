@@ -8,4 +8,15 @@ function formatScore(raw) {
   return String(value).replace('.', ',')
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { formatScore }
+function buildSentence(prefix, segments) {
+  const parts = []
+  for (const segment of segments) {
+    const formatted = formatScore(segment.score)
+    if (formatted === null) continue
+    parts.push(`${segment.label} ${formatted}/${segment.max}`)
+  }
+  if (parts.length === 0) return null
+  return `${prefix}: ${parts.join('; ')}.`
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { formatScore, buildSentence }
