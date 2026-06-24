@@ -38,7 +38,7 @@ function runReviewStepper(options) {
       const escape = value => String(value).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
       card.innerHTML =
         `<h3>${escape(pupil.name)} <span style="color:#888">(${index + 1}/${pupils.length})</span></h3>` +
-        `<p style="color:#888;margin:.2em 0">Actie: ${pupil.action}</p>` +
+        `<p style="color:#888;margin:.2em 0">Actie: ${escape(pupil.action)}</p>` +
         `<div style="background:#f4f4f4;padding:8px;border-radius:4px;margin:.4em 0">${escape(pupil.result)}</div>` +
         '<div style="margin-top:12px;display:flex;gap:8px">' +
         '<button id="ssc-approve" style="padding:6px 12px;background:#2f9e44;color:#fff;border:none;border-radius:4px">Toepassen</button>' +
