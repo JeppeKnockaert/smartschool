@@ -111,6 +111,12 @@ function runBulkEditor(options) {
       element.appendChild(textarea)
 
       const setIndicator = (text, color) => { indicator.textContent = text; indicator.style.color = color || '#888' }
+
+      const rowSave = document.createElement('button')
+      rowSave.style.cssText = 'margin-left:8px;padding:2px 8px;border:1px solid #2f9e44;background:#fff;color:#2f9e44;border-radius:4px;cursor:pointer'
+      rowSave.textContent = 'Opslaan'
+      top.appendChild(rowSave)
+
       const applyRow = data => {
         pupil.existingText = data.existingText
         pupil.action = data.action
@@ -119,7 +125,25 @@ function runBulkEditor(options) {
         checkbox.checked = data.result !== data.existingText
         setIndicator('', '#888')
       }
-      return { pupil, element, checkbox, textarea, setIndicator, applyRow }
+
+      const built = { pupil, element, checkbox, textarea, setIndicator, applyRow, rowSave }
+      rowSave.addEventListener('click', async () => {
+        if (saving) return
+        saving = true
+        rowSave.disabled = true
+        setIndicator('bezig…', '#888')
+        try {
+          await options.onSave(pupil, textarea.value)
+          setIndicator('✓', '#2f9e44')
+          checkbox.checked = false
+          updateCount()
+        } catch (error) {
+          setIndicator('✗ ' + error, '#e03131')
+        }
+        saving = false
+        rowSave.disabled = false
+      })
+      return built
     }
 
     const rows = pupils.map(createRow)
@@ -146,6 +170,7 @@ function runBulkEditor(options) {
       if (queue.length === 0) return
       saving = true
       saveButton.disabled = true
+      rows.forEach(row => { row.rowSave.disabled = true })
       let saved = 0
       let failed = 0
       const report = () =>
@@ -167,6 +192,7 @@ function runBulkEditor(options) {
       }
       saving = false
       saveButton.disabled = false
+      rows.forEach(row => { row.rowSave.disabled = false })
       updateCount()
     })
 
