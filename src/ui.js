@@ -35,6 +35,8 @@ function runBulkEditor(options) {
     document.body.appendChild(overlay)
 
     const close = () => { overlay.remove(); resolve() }
+    let saving = false
+    let readTemplateFromPanel = () => options.defaultTemplate
 
     const header = document.createElement('div')
     header.style.cssText = 'padding:16px 20px;border-bottom:1px solid #eee'
@@ -109,14 +111,35 @@ function runBulkEditor(options) {
       element.appendChild(textarea)
 
       const setIndicator = (text, color) => { indicator.textContent = text; indicator.style.color = color || '#888' }
-      return { pupil, element, checkbox, textarea, setIndicator }
+      const applyRow = data => {
+        pupil.existingText = data.existingText
+        pupil.action = data.action
+        textarea.value = data.result
+        status.textContent = `(${STATUS_LABELS[data.action] || data.action})`
+        checkbox.checked = data.result !== data.existingText
+        setIndicator('', '#888')
+      }
+      return { pupil, element, checkbox, textarea, setIndicator, applyRow }
     }
 
     const rows = pupils.map(createRow)
     rows.forEach(row => list.appendChild(row.element))
     updateCount()
 
-    let saving = false
+    const applyTemplate = () => {
+      const template = readTemplateFromPanel()
+      const updated = options.onApplyTemplate(template)
+      const updatedByPupil = new Map(updated.map(data => [String(data.pupilID), data]))
+      for (const row of rows) {
+        const data = updatedByPupil.get(String(row.pupil.pupilID))
+        if (!data) continue
+        row.applyRow(data)
+      }
+      updateCount()
+    }
+
+    header.appendChild(buildTemplatePanel(options, applyTemplate))
+
     saveButton.addEventListener('click', async () => {
       if (saving) return
       const queue = selectedRows()
@@ -146,5 +169,139 @@ function runBulkEditor(options) {
       saveButton.disabled = false
       updateCount()
     })
+
+    function buildTemplatePanel(panelOptions, onApply) {
+      const wrapper = document.createElement('div')
+      wrapper.style.cssText = 'margin-top:12px'
+
+      const toggle = document.createElement('button')
+      toggle.style.cssText = 'background:none;border:none;padding:0;color:#1971c2;cursor:pointer;font:inherit'
+      toggle.textContent = '▸ Sjabloon aanpassen'
+      wrapper.appendChild(toggle)
+
+      const body = document.createElement('div')
+      body.style.cssText = 'display:none;margin-top:10px;padding:10px;background:#f8f9fa;border-radius:4px'
+      wrapper.appendChild(body)
+      toggle.addEventListener('click', () => {
+        const open = body.style.display === 'none'
+        body.style.display = open ? 'block' : 'none'
+        toggle.textContent = (open ? '▾' : '▸') + ' Sjabloon aanpassen'
+      })
+
+      const namesHeading = document.createElement('div')
+      namesHeading.style.cssText = 'font-weight:600;margin-bottom:6px'
+      namesHeading.textContent = 'Kolomnamen'
+      body.appendChild(namesHeading)
+
+      const nameInputs = []
+      for (const column of panelOptions.columns) {
+        const nameRow = document.createElement('div')
+        nameRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0'
+        const original = document.createElement('span')
+        original.style.cssText = 'color:#888;min-width:90px'
+        original.textContent = column.short + ' →'
+        const input = document.createElement('input')
+        input.type = 'text'
+        input.value = column.name
+        input.style.cssText = 'flex:1;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font:inherit'
+        const pin = document.createElement('button')
+        pin.style.cssText = 'border:none;background:none;cursor:pointer;font-size:15px'
+        let pinned = column.pinned
+        const paintPin = () => { pin.textContent = pinned ? '📌' : '▫'; pin.title = pinned ? 'Onthouden voor deze groep' : 'Niet onthouden' }
+        paintPin()
+        pin.addEventListener('click', () => {
+          pinned = !pinned
+          pinned ? panelOptions.onPin(column.short, input.value) : panelOptions.onForget(column.short)
+          paintPin()
+        })
+        input.addEventListener('input', () => {
+          if (pinned) panelOptions.onPin(column.short, input.value)
+          updatePreview()
+        })
+        nameRow.appendChild(original)
+        nameRow.appendChild(input)
+        nameRow.appendChild(pin)
+        body.appendChild(nameRow)
+        nameInputs.push({ refID: column.refID, input })
+      }
+
+      const formatToggle = document.createElement('button')
+      formatToggle.style.cssText = 'background:none;border:none;padding:0;margin-top:8px;color:#1971c2;cursor:pointer;font:inherit'
+      formatToggle.textContent = '▸ Opmaak'
+      body.appendChild(formatToggle)
+
+      const formatBody = document.createElement('div')
+      formatBody.style.cssText = 'display:none;margin-top:6px'
+      body.appendChild(formatBody)
+      formatToggle.addEventListener('click', () => {
+        const open = formatBody.style.display === 'none'
+        formatBody.style.display = open ? 'block' : 'none'
+        formatToggle.textContent = (open ? '▾' : '▸') + ' Opmaak'
+      })
+
+      const makeField = (labelText, value) => {
+        const fieldRow = document.createElement('div')
+        fieldRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0'
+        const fieldLabel = document.createElement('span')
+        fieldLabel.style.cssText = 'color:#888;min-width:90px'
+        fieldLabel.textContent = labelText
+        const input = document.createElement('input')
+        input.type = 'text'
+        input.value = value
+        input.style.cssText = 'flex:1;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font:inherit'
+        input.addEventListener('input', updatePreview)
+        fieldRow.appendChild(fieldLabel)
+        fieldRow.appendChild(input)
+        formatBody.appendChild(fieldRow)
+        return input
+      }
+      const prefixInput = makeField('Begin:', panelOptions.defaultTemplate.prefix)
+      const clauseInput = makeField('Per kolom:', panelOptions.defaultTemplate.clausePattern)
+      const separatorInput = makeField('Tussen:', panelOptions.defaultTemplate.separator)
+      const terminatorInput = makeField('Einde:', panelOptions.defaultTemplate.terminator)
+
+      const preview = document.createElement('div')
+      preview.style.cssText = 'margin-top:10px;color:#444'
+      body.appendChild(preview)
+
+      const actions = document.createElement('div')
+      actions.style.cssText = 'margin-top:10px;display:flex;gap:8px'
+      const applyButton = document.createElement('button')
+      applyButton.style.cssText = 'padding:6px 12px;background:#1971c2;color:#fff;border:none;border-radius:4px;cursor:pointer'
+      applyButton.textContent = 'Toepassen op iedereen'
+      const resetButton = document.createElement('button')
+      resetButton.style.cssText = 'padding:6px 12px'
+      resetButton.textContent = 'herstel standaard'
+      actions.appendChild(applyButton)
+      actions.appendChild(resetButton)
+      body.appendChild(actions)
+
+      readTemplateFromPanel = () => ({
+        prefix: prefixInput.value,
+        clausePattern: clauseInput.value,
+        separator: separatorInput.value,
+        terminator: terminatorInput.value,
+        names: Object.fromEntries(nameInputs.map(entry => [entry.refID, entry.input.value])),
+      })
+
+      function updatePreview() {
+        const rendered = renderTemplate(readTemplateFromPanel(), panelOptions.sampleSegments)
+        preview.textContent = 'Voorbeeld: ' + (rendered === null ? '(geen scores)' : rendered)
+      }
+      updatePreview()
+
+      applyButton.addEventListener('click', onApply)
+      resetButton.addEventListener('click', () => {
+        const template = panelOptions.defaultTemplate
+        prefixInput.value = template.prefix
+        clauseInput.value = template.clausePattern
+        separatorInput.value = template.separator
+        terminatorInput.value = template.terminator
+        nameInputs.forEach(entry => { entry.input.value = template.names[entry.refID] })
+        updatePreview()
+      })
+
+      return wrapper
+    }
   })
 }

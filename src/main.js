@@ -22,30 +22,43 @@ async function runScoreSentences() {
     return
   }
   const existingComments = await getReportComments(reportID)
+  const savedRenames = readRenames()
+  const nameRows = resolveDefaultNames(columns, savedRenames, context.classID, context.courseID)
   const template = {
     prefix: context.prefix + ': ',
     clausePattern: DEFAULT_CLAUSE_PATTERN,
     separator: DEFAULT_SEPARATOR,
     terminator: DEFAULT_TERMINATOR,
-    names: Object.fromEntries(columns.map(column => [column.refID, column.label])),
+    names: Object.fromEntries(nameRows.map(row => [row.refID, row.name])),
   }
-  const pupils = buildReviewList({
+  const buildRows = activeTemplate => buildReviewList({
     pupils: pupilList,
     scoreModel,
     existingComments,
-    template,
+    template: activeTemplate,
     mergePrefix: context.prefix,
   })
 
+  const pupils = buildRows(template)
   if (pupils.length === 0) {
     window.alert('Geen leerlingen van dit rapport gevonden.')
     return
   }
 
+  const scoredPupilIDs = new Set(pupils.filter(row => row.action !== 'noscore').map(row => row.pupilID))
+  const sampleEntry = scoreModel.find(entry => scoredPupilIDs.has(String(entry.pupilID)))
+  const sampleSegments = sampleEntry ? sampleEntry.segments : []
+
   await runBulkEditor({
     pupils,
     reportName: context.reportName,
+    columns: nameRows,
+    defaultTemplate: template,
+    sampleSegments,
     onSave: (pupil, text) => saveComment(reportID, pupil.pupilID, text),
+    onApplyTemplate: activeTemplate => buildRows(activeTemplate),
+    onPin: (short, renamed) => saveRename(context.classID, context.courseID, short, renamed),
+    onForget: short => forgetRename(context.classID, context.courseID, short),
   })
 }
 
