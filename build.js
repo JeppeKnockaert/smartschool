@@ -5,6 +5,7 @@ const SRC_ORDER = [
   'sentence-builder.js',
   'comment-merger.js',
   'score-model.js',
+  'review-list.js',
   'report-comments.js',
   'skore-bridge.js',
   'ui.js',

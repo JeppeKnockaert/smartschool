@@ -22,32 +22,22 @@ async function runScoreSentences() {
     return
   }
   const existingComments = await getReportComments(reportID)
-
-  const pupils = []
-  for (const entry of scoreModel) {
-    if (!existingComments.has(entry.pupilID)) continue
-    const sentence = buildSentence(context.prefix, entry.segments)
-    if (sentence === null) continue
-    const existingText = existingComments.get(entry.pupilID)
-    const merged = mergeComment(existingText, sentence, context.prefix)
-    pupils.push({
-      pupilID: entry.pupilID,
-      name: entry.name,
-      existingText,
-      result: merged.text,
-      action: merged.action,
-    })
-  }
+  const pupils = buildReviewList({
+    pupils: pupilList,
+    scoreModel,
+    existingComments,
+    prefix: context.prefix,
+  })
 
   if (pupils.length === 0) {
-    window.alert('Geen leerlingen met scores gevonden voor deze periode.')
+    window.alert('Geen leerlingen van dit rapport gevonden.')
     return
   }
 
-  await runReviewStepper({
+  await runBulkEditor({
     pupils,
     reportName: context.reportName,
-    onApprove: pupil => saveComment(reportID, pupil.pupilID, pupil.result),
+    onSave: (pupil, text) => saveComment(reportID, pupil.pupilID, text),
   })
 }
 
