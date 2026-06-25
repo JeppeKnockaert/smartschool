@@ -27,10 +27,14 @@ function readHeader(dev) {
   }
   // The dev build is loaded locally, never published, so it carries a distinct
   // name and drops the auto-update URLs that would otherwise fight the release.
+  // A unique version per build lets Tampermonkey re-import the local file on each
+  // rebuild when "Allow access to file URLs" is enabled.
+  const buildTimestamp = Date.now()
   return header
     .split('\n')
     .filter(line => !/^\/\/\s*@(updateURL|downloadURL)\b/.test(line))
     .map(line => line.replace(/^(\/\/\s*@name\s+\S.*?)\s*$/, '$1 (DEV)'))
+    .map(line => line.replace(/^(\/\/\s*@version\s+)(\S+)\s*$/, `$1$2-dev.${buildTimestamp}`))
     .join('\n')
 }
 
