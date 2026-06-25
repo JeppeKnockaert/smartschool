@@ -28,11 +28,11 @@ test('buildScoreModel matches cells to columns by refID, not evaluationID', () =
   const model = buildScoreModel(cells, columns, pupils)
   assert.deepEqual(model, [
     { pupilID: '30001', name: 'Janssens, Lucas', segments: [
-      { label: 'GRAMM', score: '7.5', max: 20 },
-      { label: 'CE', score: '19', max: 20 },
+      { refID: '1286371', label: 'GRAMM', score: '7.5', max: 20 },
+      { refID: '1286341', label: 'CE', score: '19', max: 20 },
     ]},
     { pupilID: '30002', name: 'Peeters, Noah', segments: [
-      { label: 'VOC', score: '8.1', max: 20 },
+      { refID: '1286365', label: 'VOC', score: '8.1', max: 20 },
     ]},
   ])
 })
