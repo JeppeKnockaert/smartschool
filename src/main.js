@@ -22,11 +22,19 @@ async function runScoreSentences() {
     return
   }
   const existingComments = await getReportComments(reportID)
+  const template = {
+    prefix: context.prefix + ': ',
+    clausePattern: DEFAULT_CLAUSE_PATTERN,
+    separator: DEFAULT_SEPARATOR,
+    terminator: DEFAULT_TERMINATOR,
+    names: Object.fromEntries(columns.map(column => [column.refID, column.label])),
+  }
   const pupils = buildReviewList({
     pupils: pupilList,
     scoreModel,
     existingComments,
-    prefix: context.prefix,
+    template,
+    mergePrefix: context.prefix,
   })
 
   if (pupils.length === 0) {
