@@ -3,3 +3,6 @@
 
 # SDD scratch (ledger, task briefs, review diffs)
 .superpowers/
+
+# Local dev build - rebuilt from the working tree (incl. WIP), never published
+dist/skore-score-sentence.dev.user.js

@@ -5,6 +5,8 @@
   "description": "Userscript: append per-skill score sentences to Smartschool Skore Vakcommentaar",
   "scripts": {
     "test": "node --test",
-    "build": "node build.js"
+    "build": "node build.js",
+    "build:dev": "node build.js --dev",
+    "watch": "node build.js --dev --watch"
   }
 }
