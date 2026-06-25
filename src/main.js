@@ -55,7 +55,10 @@ async function runScoreSentences() {
     columns: nameRows,
     defaultTemplate: template,
     sampleSegments,
-    onSave: (pupil, text) => saveComment(reportID, pupil.pupilID, text),
+    onSave: (pupil, text) => saveComment(reportID, pupil.pupilID, text).then(saved => {
+      existingComments.set(String(pupil.pupilID), text)
+      return saved
+    }),
     onApplyTemplate: activeTemplate => buildRows(activeTemplate),
     onPin: (short, renamed) => saveRename(context.classID, context.courseID, short, renamed),
     onForget: short => forgetRename(context.classID, context.courseID, short),

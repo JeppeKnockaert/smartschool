@@ -8,17 +8,6 @@ function formatScore(raw) {
   return String(value).replace('.', ',')
 }
 
-function buildSentence(prefix, segments) {
-  const parts = []
-  for (const segment of segments) {
-    const formatted = formatScore(segment.score)
-    if (formatted === null) continue
-    parts.push(`${segment.label} ${formatted}/${segment.max}`)
-  }
-  if (parts.length === 0) return null
-  return `${prefix}: ${parts.join('; ')}.`
-}
-
 const DEFAULT_CLAUSE_PATTERN = '⟨naam⟩ ⟨score⟩/⟨max⟩'
 const DEFAULT_SEPARATOR = '; '
 const DEFAULT_TERMINATOR = '.'
@@ -40,4 +29,4 @@ function renderTemplate(config, segments) {
   return config.prefix + clauses.join(config.separator) + config.terminator
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { formatScore, buildSentence, renderTemplate, DEFAULT_CLAUSE_PATTERN, DEFAULT_SEPARATOR, DEFAULT_TERMINATOR }
+if (typeof module !== 'undefined' && module.exports) module.exports = { formatScore, renderTemplate, DEFAULT_CLAUSE_PATTERN, DEFAULT_SEPARATOR, DEFAULT_TERMINATOR }

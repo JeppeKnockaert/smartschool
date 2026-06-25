@@ -36,6 +36,7 @@ function runBulkEditor(options) {
 
     const close = () => { overlay.remove(); resolve() }
     let saving = false
+    let applyButton = null
     let readTemplateFromPanel = () => options.defaultTemplate
 
     const header = document.createElement('div')
@@ -129,19 +130,18 @@ function runBulkEditor(options) {
       const built = { pupil, element, checkbox, textarea, setIndicator, applyRow, rowSave }
       rowSave.addEventListener('click', async () => {
         if (saving) return
-        saving = true
-        rowSave.disabled = true
+        setBusy(true)
         setIndicator('bezig…', '#888')
         try {
           await options.onSave(pupil, textarea.value)
+          pupil.existingText = textarea.value
           setIndicator('✓', '#2f9e44')
           checkbox.checked = false
           updateCount()
         } catch (error) {
           setIndicator('✗ ' + error, '#e03131')
         }
-        saving = false
-        rowSave.disabled = false
+        setBusy(false)
       })
       return built
     }
@@ -150,7 +150,15 @@ function runBulkEditor(options) {
     rows.forEach(row => list.appendChild(row.element))
     updateCount()
 
+    const setBusy = isBusy => {
+      saving = isBusy
+      saveButton.disabled = isBusy
+      if (applyButton) applyButton.disabled = isBusy
+      rows.forEach(row => { row.rowSave.disabled = isBusy })
+    }
+
     const applyTemplate = () => {
+      if (saving) return
       const template = readTemplateFromPanel()
       const updated = options.onApplyTemplate(template)
       const updatedByPupil = new Map(updated.map(data => [String(data.pupilID), data]))
@@ -168,9 +176,7 @@ function runBulkEditor(options) {
       if (saving) return
       const queue = selectedRows()
       if (queue.length === 0) return
-      saving = true
-      saveButton.disabled = true
-      rows.forEach(row => { row.rowSave.disabled = true })
+      setBusy(true)
       let saved = 0
       let failed = 0
       const report = () =>
@@ -180,6 +186,7 @@ function runBulkEditor(options) {
         row.setIndicator('bezig…', '#888')
         try {
           await options.onSave(row.pupil, row.textarea.value)
+          row.pupil.existingText = row.textarea.value
           row.setIndicator('✓', '#2f9e44')
           row.checkbox.checked = false
           saved += 1
@@ -190,9 +197,7 @@ function runBulkEditor(options) {
         report()
         if (row !== queue[queue.length - 1]) await humanPause()
       }
-      saving = false
-      saveButton.disabled = false
-      rows.forEach(row => { row.rowSave.disabled = false })
+      setBusy(false)
       updateCount()
     })
 
@@ -292,7 +297,7 @@ function runBulkEditor(options) {
 
       const actions = document.createElement('div')
       actions.style.cssText = 'margin-top:10px;display:flex;gap:8px'
-      const applyButton = document.createElement('button')
+      applyButton = document.createElement('button')
       applyButton.style.cssText = 'padding:6px 12px;background:#1971c2;color:#fff;border:none;border-radius:4px;cursor:pointer'
       applyButton.textContent = 'Toepassen op iedereen'
       const resetButton = document.createElement('button')
