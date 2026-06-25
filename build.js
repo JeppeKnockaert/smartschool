@@ -8,6 +8,7 @@ const SRC_ORDER = [
   'review-list.js',
   'report-comments.js',
   'skore-bridge.js',
+  'rename-store.js',
   'ui.js',
   'main.js',
 ]
